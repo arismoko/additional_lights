@@ -12,7 +12,7 @@
 //! | `level_tick_post` | this module | redstone lights or puts out each queued pedestal |
 //! | `tooltip` | [`tips::Tooltip`] | the pedestals' and wands' Shift-for-info lines |
 //! | `sound_type` | [`support::FireSound`] | the fires' extinguish sound |
-//! | `register` (config), `register_load_conditions` | this module | `enableFireCrafting` and the condition on the fire recipes |
+//! | `register` (config, load condition) | this module | `enableFireCrafting` and the condition on the fire recipes |
 //! | `analog_output` | [`support::Pedestal`] | comparators read the fire's type |
 //! | `update_shape` | [`support::Fire`] | a fire with nothing under it goes out |
 //! | `destroy_progress` | [`support::Fire`] | a light block mines as the pedestal under it |
@@ -26,8 +26,8 @@ pub mod tips;
 use std::sync::Arc;
 
 use mod_api::{
-    self, ConfigEvent, ConfigKind, ConfigSnapshot, ConfigSpec, Hooks, HostSide, Identifier,
-    LevelTickPostEvent, RegisterLoadConditionsEvent, Registrar, RegistrationContext,
+    self, ConfigEvent, ConfigKind, ConfigSnapshot, ConfigSpec, Hooks, HostSide, LevelTickPostEvent,
+    Registrar, RegistrationContext,
 };
 
 /// The pedestals' materials (`tools/block_definitions.csv`).
@@ -110,17 +110,11 @@ impl Hooks for Mod {
         ) {
             eprintln!("additional_lights: config registration failed: {err:?}");
         }
-    }
-
-    /// `EnableFireCraftingCondition`.
-    fn register_load_conditions(
-        &self,
-        _: &RegistrationContext,
-        event: &mut RegisterLoadConditionsEvent<'_>,
-    ) {
-        if let Ok(id) = Identifier::parse("additional_lights:enable_fire_crafting") {
-            let _ = event.conditions.register(id, config::EnableFireCrafting);
-        }
+        // `EnableFireCraftingCondition`.
+        r.register_load_condition(
+            "additional_lights:enable_fire_crafting",
+            config::EnableFireCrafting,
+        );
     }
 
     fn level_tick_post(&self, host: HostSide<'_>, event: &mut LevelTickPostEvent) {
